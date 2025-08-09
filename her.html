@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Her's Daily Tasks</title>
+<style>
+  /* Full viewport */
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+  }
+  body {
+    background: url('her_background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  /* Dark overlay for readability */
+  body::before {
+    content: "";
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.4);
+    z-index: 0;
+  }
+  /* --- Animation Keyframes --- */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes glow {
+    0% {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    50% {
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.4), 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    100% {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+  }
+  /* Card container */
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 40px 30px;
+    max-width: 350px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    text-align: center;
+    animation: fadeIn 1s ease-in-out forwards;
+  }
+  .card h1 {
+    font-size: 3.5rem;
+    margin-bottom: 10px;
+    font-weight: 900;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+  }
+  .card p {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+  }
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .input-group input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 30px;
+    color: white;
+    font-size: 1rem;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .input-group input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .input-group button {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .input-group button:hover {
+      background: rgba(255, 255, 255, 0.4);
+  }
+  #task-count, #no-task-message {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      opacity: 0.9;
+  }
+  #completion-message {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+      text-shadow: 1px 1px 10px rgba(255, 255, 255, 0.5);
+      margin: 20px 0;
+      animation: fadeIn 1s ease-in-out forwards;
+  }
+  #task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+    text-align: left;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  #task-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  #task-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+  }
+  #task-list li {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+  #task-list li:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+  }
+  .delete-btn:hover {
+    opacity: 1;
+    color: #ff4081;
+  }
+  /* Button design (Back button) */
+  .btn {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 30px;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    animation: glow 2s infinite alternate;
+  }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    animation: none;
+  }
+  /* Responsive */
+  @media (max-width: 480px) {
+    .card {
+      padding: 30px 20px;
+    }
+    .card h1 {
+      font-size: 2.5rem;
+    }
+    .card p {
+      font-size: 1.1rem;
+    }
+    .btn {
+      padding: 12px 30px;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Anpini's Tasks 🐷</h1>
+    <p>Tasks given by Arun 🐼</p>
+    <div class="input-group">
+      <input type="text" id="task-input" placeholder="Add a new task..." />
+      <button onclick="addTask()">Add</button>
+    </div>
+    <div id="task-messages">
+        <div id="no-task-message" style="display: none;">You have no tasks for today.</div>
+        <div id="completion-message" style="display: none;">Wow you've completed today's task</div>
+        <div id="task-count" style="display: none;"></div>
+    </div>
+    <ul id="task-list"></ul>
+    <a href="index.html" class="btn">Back</a>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+      loadTasks();
+    });
+
+    function loadTasks() {
+      const taskList = document.getElementById('task-list');
+      const tasks = JSON.parse(localStorage.getItem('herTasks')) || [];
+      taskList.innerHTML = '';
+      tasks.forEach(taskText => {
+        createTaskElement(taskText);
+      });
+      updateTaskMessages('initial');
+    }
+
+    function addTask() {
+      const taskInput = document.getElementById('task-input');
+      const taskText = taskInput.value.trim();
+      if (taskText !== '') {
+        createTaskElement(taskText);
+        saveTasks();
+        taskInput.value = '';
+        updateTaskMessages('add');
+      }
+    }
+
+    function createTaskElement(taskText) {
+      const taskList = document.getElementById('task-list');
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>${taskText}</span>
+        <button class="delete-btn">x</button>
+      `;
+      li.querySelector('.delete-btn').addEventListener('click', function() {
+        li.remove();
+        saveTasks();
+        updateTaskMessages('delete');
+      });
+      taskList.appendChild(li);
+    }
+
+    function saveTasks() {
+      const taskList = document.getElementById('task-list');
+      const tasks = [];
+      taskList.querySelectorAll('li span').forEach(span => {
+        tasks.push(span.textContent);
+      });
+      localStorage.setItem('herTasks', JSON.stringify(tasks));
+    }
+
+    function updateTaskMessages(state) {
+      const noTaskMessage = document.getElementById('no-task-message');
+      const completionMessage = document.getElementById('completion-message');
+      const taskCountElement = document.getElementById('task-count');
+      const taskList = document.getElementById('task-list');
+      const tasks = taskList.querySelectorAll('li');
+      const taskCount = tasks.length;
+
+      // Hide all messages by default
+      noTaskMessage.style.display = 'none';
+      completionMessage.style.display = 'none';
+      taskCountElement.style.display = 'none';
+
+      if (taskCount === 0) {
+        if (state === 'initial') {
+          // No tasks saved initially
+          noTaskMessage.style.display = 'block';
+        } else if (state === 'delete') {
+          // Last task was just deleted
+          completionMessage.style.display = 'block';
+        }
+      } else {
+        // There are tasks
+        taskCountElement.style.display = 'block';
+        taskCountElement.textContent = `You have ${taskCount} task${taskCount > 1 ? 's' : ''} to do.`;
+      }
+    }
+  </script>
+</body>
+</html>
